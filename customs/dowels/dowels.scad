@@ -1,6 +1,6 @@
 include <BOSL2/std.scad>
 
-$fn=10;
+$fn=100;
 
 // part definition
 
@@ -15,8 +15,8 @@ max_case_open_angle=50;
 peg_depth = 2;
 
 pin_depth = 10;
-pin_widths = [7,9,11,13];
-pin_collar_widths = [11, 13, 15, 17];
+pin_widths = [13, 11, 9, 7];
+pin_collar_widths = [17, 15, 13, 11];
 pin_collar_depth = 3;
 pin_nub_width = 6;
 pin_nub_height = 3;
@@ -35,16 +35,15 @@ module top_reliefs() {
 }
 
 module voids() {
-    // cuboid([case_inner_w, case_inner_h, case_depth], rounding=0, edges =
-    // [RIGHT+FRONT,RIGHT+BACK,LEFT+FRONT,LEFT+BACK], anchor=CENTER);
     pin_spacing_v = case_inner_h/5;
     down((pin_depth + pin_collar_depth + pin_nub_height)/2) {
-        acc = 0;
-        for (idx = [3:-1:0]) {
+        spacings = [for (o = 0, i = 0;i <4;o = o + pin_collar_widths[i],i = i + 1) o + pin_collar_widths[i]];
+        for (idx = [0:1:3]) {
             width = pin_widths[idx];
             collar_width = pin_collar_widths[idx];
-            acc = acc + collar_width;
-            left(case_width /2) right(collar_width) {
+            spacing = idx == 0 ? 0 : spacings[idx-1];
+            echo(idx, width, collar_width, spacing);
+            right(case_width/2 - hinge_size - pin_collar_widths[3]) left(spacing) {
                 for (num = [0:1:4]) {
                     back(case_inner_h/2 - 8.5) fwd(num*pin_spacing_v) {
                         cyl(h=pin_depth, d=width, anchor=BOTTOM+CENTER);
@@ -60,4 +59,4 @@ module voids() {
 include <../../case.scad>
 
 // inner_cutout();
-printable(phase = CASE_TOP);
+printable(phase = CASE_BOTTOM);
